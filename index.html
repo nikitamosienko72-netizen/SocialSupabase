@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Mini Connect</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f0f1a;
+      color: #e0e0ff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 400px;
+      background: #1a1a2e;
+      border-radius: 28px;
+      padding: 20px 16px 30px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      border: 1px solid #2a2a4a;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+    .section {
+      background: #16162b;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 1px solid #2e2e4e;
+    }
+    .section-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #8888aa;
+      font-weight: 600;
+    }
+    input {
+      background: #0f0f1f;
+      border: 1px solid #3a3a5a;
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.2s;
+      width: 100%;
+    }
+    input:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+    }
+    input::placeholder {
+      color: #5a5a7a;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      background: #4f46e5;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+      flex: 1;
+      white-space: nowrap;
+    }
+    button:active {
+      transform: scale(0.97);
+      opacity: 0.9;
+    }
+    button.secondary {
+      background: #2a2a4a;
+      box-shadow: none;
+      color: #b0b0dd;
+    }
+    .profile-area {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .avatar-wrapper {
+      position: relative;
+      width: 70px;
+      height: 70px;
+      flex-shrink: 0;
+    }
+    .avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: #2a2a4a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: #a5b4fc;
+      border: 2px solid #6366f1;
+      object-fit: cover;
+      background-size: cover;
+      background-position: center;
+    }
+    .nickname-display {
+      font-weight: 700;
+      font-size: 1.3rem;
+    }
+    .user-id-badge {
+      background: #0f0f1f;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      color: #a78bfa;
+      font-family: monospace;
+      margin-top: 4px;
+      display: inline-block;
+    }
+    .friends-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .friend-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #1e1e38;
+      padding: 10px 14px;
+      border-radius: 16px;
+    }
+    .friend-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #2a2a4a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      background-size: cover;
+      background-position: center;
+    }
+    .friend-name {
+      font-weight: 600;
+    }
+    .friend-id {
+      font-size: 0.7rem;
+      color: #8888aa;
+      font-family: monospace;
+    }
+    .status {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #a78bfa;
+      background: #1e1e38;
+      padding: 10px;
+      border-radius: 12px;
+    }
+    .danger-btn {
+      background: #7f1d1d;
+      box-shadow: 0 4px 15px rgba(127, 29, 29, 0.4);
+      font-size: 0.8rem;
+      padding: 10px;
+    }
+    hr {
+      border-color: #2a2a4a;
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>⚡ Mini Connect</h1>
+
+  <!-- Подключение к Supabase -->
+  <div class="section" id="auth-section">
+    <div class="section-title">🔐 Подключение</div>
+    <input type="text" id="supabaseUrl" placeholder="Supabase URL" autocomplete="off">
+    <input type="password" id="supabaseKey" placeholder="Supabase Anon Key" autocomplete="off">
+    <button id="connectBtn">Подключиться</button>
+    <div id="connectionStatus" class="status" style="display:none;"></div>
+  </div>
+
+  <!-- Профиль (скрыт до подключения) -->
+  <div id="profile-section" style="display:none;">
+    <div class="section">
+      <div class="section-title">👤 Мой профиль</div>
+      <div class="profile-area">
+        <div class="avatar-wrapper" id="avatarClickArea">
+          <div class="avatar" id="myAvatar">🙂</div>
+        </div>
+        <div style="flex:1;">
+          <input type="text" id="nicknameInput" placeholder="Введи никнейм" maxlength="20">
+          <div class="user-id-badge" id="myUserIdDisplay"></div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="saveProfileBtn">💾 Сохранить</button>
+        <button id="changeAvatarBtn" class="secondary">🖼️ Аватар</button>
+      </div>
+      <input type="file" id="avatarFileInput" accept="image/*" style="display:none;">
+    </div>
+
+    <!-- Добавление друга -->
+    <div class="section">
+      <div class="section-title">🔍 Найти друга</div>
+      <input type="text" id="friendUserIdInput" placeholder="Введи User ID друга">
+      <button id="addFriendBtn">➕ Добавить в друзья</button>
+      <div id="addFriendStatus" class="status" style="display:none;"></div>
+    </div>
+
+    <!-- Список друзей -->
+    <div class="section">
+      <div class="section-title">👥 Мои друзья</div>
+      <div id="friendsListContainer" class="friends-list">
+        <div style="color:#5a5a7a; text-align:center;">Пока нет друзей</div>
+      </div>
+    </div>
+
+    <button id="logoutBtn" class="danger-btn">🚪 Отключиться и сбросить</button>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  // DOM элементы
+  const authSection = document.getElementById('auth-section');
+  const profileSection = document.getElementById('profile-section');
+  const supabaseUrlInput = document.getElementById('supabaseUrl');
+  const supabaseKeyInput = document.getElementById('supabaseKey');
+  const connectBtn = document.getElementById('connectBtn');
+  const connectionStatus = document.getElementById('connectionStatus');
+  const myUserIdDisplay = document.getElementById('myUserIdDisplay');
+  const nicknameInput = document.getElementById('nicknameInput');
+  const saveProfileBtn = document.getElementById('saveProfileBtn');
+  const changeAvatarBtn = document.getElementById('changeAvatarBtn');
+  const avatarFileInput = document.getElementById('avatarFileInput');
+  const myAvatar = document.getElementById('myAvatar');
+  const friendUserIdInput = document.getElementById('friendUserIdInput');
+  const addFriendBtn = document.getElementById('addFriendBtn');
+  const addFriendStatus = document.getElementById('addFriendStatus');
+  const friendsListContainer = document.getElementById('friendsListContainer');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  let supabase = null;
+  let currentUser = null; // { id, nickname, avatar_url }
+  const STORAGE_KEY = 'mini_connect_session';
+
+  // === Инициализация: проверяем сохранённую сессию ===
+  function initFromStorage() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        if (data.url && data.key) {
+          supabaseUrlInput.value = data.url;
+          supabaseKeyInput.value = data.key;
+          autoConnect(data.url, data.key);
+        }
+      } catch (e) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+  }
+
+  async function autoConnect(url, key) {
+    try {
+      supabase = createClient(url, key);
+      // Проверяем соединение простым запросом
+      const { error } = await supabase.from('profiles').select('id', { count: 'exact', head: true });
+      if (error && error.code !== 'PGRST116') { // PGRST116 - нет таблицы, но соединение ок
+        throw error;
+      }
+      await ensureProfilesTable();
+      const userId = localStorage.getItem('mini_connect_user_id');
+      if (userId) {
+        await loadUserProfile(userId);
+      } else {
+        await createNewUser();
+      }
+      showProfileUI();
+      connectionStatus.style.display = 'none';
+    } catch (e) {
+      console.error(e);
+      connectionStatus.style.display = 'block';
+      connectionStatus.textContent = '❌ Ошибка подключения: ' + e.message;
+      supabase = null;
+      showAuthUI();
+    }
+  }
+
+  // === Создание таблицы profiles, если нет ===
+  async function ensureProfilesTable() {
+    // Пытаемся создать таблицу через RPC или SQL (ограничено anon key)
+    // Используем стандартный подход: если таблица не существует, просим пользователя создать её вручную
+    const { error } = await supabase.from('profiles').select('id').limit(1);
+    if (error && error.code === '42P01') { // undefined_table
+      throw new Error('Таблица "profiles" не найдена. Создай её в Supabase SQL Editor:\n' +
+        'CREATE TABLE profiles (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id TEXT UNIQUE, nickname TEXT, avatar_url TEXT, created_at TIMESTAMPTZ DEFAULT NOW());\n' +
+        'ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;\n' +
+        'CREATE POLICY "all_access" ON profiles FOR ALL USING (true) WITH CHECK (true);');
+    }
+  }
+
+  async function createNewUser() {
+    const newUserId = 'user_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+    const { data, error } = await supabase
+      .from('profiles')
+      .insert({ user_id: newUserId, nickname: 'Пользователь', avatar_url: null })
+      .select()
+      .single();
+    if (error) throw error;
+    currentUser = { id: data.id, user_id: data.user_id, nickname: data.nickname, avatar_url: data.avatar_url };
+    localStorage.setItem('mini_connect_user_id', data.id);
+    updateProfileUI();
+  }
+
+  async function loadUserProfile(uuid) {
+    const { data, error } = await supabase.from('profiles').select('*').eq('id', uuid).single();
+    if (error || !data) {
+      localStorage.removeItem('mini_connect_user_id');
+      await createNewUser();
+      return;
+    }
+    currentUser = { id: data.id, user_id: data.user_id, nickname: data.nickname, avatar_url: data.avatar_url };
+    updateProfileUI();
+  }
+
+  function updateProfileUI() {
+    if (!currentUser) return;
+    myUserIdDisplay.textContent = 'ID: ' + currentUser.user_id;
+    nicknameInput.value = currentUser.nickname || '';
+    if (currentUser.avatar_url) {
+      myAvatar.style.backgroundImage = `url(${currentUser.avatar_url})`;
+      myAvatar.textContent = '';
+    } else {
+      myAvatar.style.backgroundImage = '';
+      myAvatar.textContent = '🙂';
+    }
+  }
+
+  async function saveProfile() {
+    if (!currentUser || !supabase) return;
+    const newNickname = nicknameInput.value.trim() || 'Пользователь';
+    const { error } = await supabase
+      .from('profiles')
+      .update({ nickname: newNickname })
+      .eq('id', currentUser.id);
+    if (error) {
+      alert('Ошибка сохранения: ' + error.message);
+      return;
+    }
+    currentUser.nickname = newNickname;
+    updateProfileUI();
+    loadFriends();
+    alert('✅ Профиль обновлён!');
+  }
+
+  async function uploadAvatar(file) {
+    if (!currentUser || !supabase) return;
+    const fileExt = file.name.split('.').pop();
+    const fileName = `avatar_${currentUser.id}.${fileExt}`;
+    const { error: uploadError } = await supabase.storage
+      .from('avatars')
+      .upload(fileName, file, { upsert: true });
+    if (uploadError) {
+      alert('Ошибка загрузки аватара: ' + uploadError.message);
+      return;
+    }
+    const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(fileName);
+    const publicUrl = urlData.publicUrl;
+    const { error: updateError } = await supabase
+      .from('profiles')
+      .update({ avatar_url: publicUrl })
+      .eq('id', currentUser.id);
+    if (updateError) {
+      alert('Ошибка обновления: ' + updateError.message);
+      return;
+    }
+    currentUser.avatar_url = publicUrl;
+    updateProfileUI();
+    loadFriends();
+  }
+
+  async function addFriend() {
+    if (!currentUser || !supabase) return;
+    const targetUserId = friendUserIdInput.value.trim();
+    if (!targetUserId) {
+      addFriendStatus.style.display = 'block';
+      addFriendStatus.textContent = '⚠️ Введи User ID';
+      return;
+    }
+    if (targetUserId === currentUser.user_id) {
+      addFriendStatus.style.display = 'block';
+      addFriendStatus.textContent = '⚠️ Нельзя добавить самого себя';
+      return;
+    }
+    // Проверяем существование
+    const { data: friendData, error: friendError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('user_id', targetUserId)
+      .single();
+    if (friendError || !friendData) {
+      addFriendStatus.style.display = 'block';
+      addFriendStatus.textContent = '❌ Пользователь не найден';
+      return;
+    }
+    // Проверяем, нет ли уже в друзьях
+    const { data: existing } = await supabase
+      .from('friendships')
+      .select('*')
+      .eq('user_id', currentUser.id)
+      .eq('friend_id', friendData.id)
+      .maybeSingle();
+    if (existing) {
+      addFriendStatus.style.display = 'block';
+      addFriendStatus.textContent = 'ℹ️ Уже в друзьях';
+      friendUserIdInput.value = '';
+      return;
+    }
+    const { error: insertError } = await supabase
+      .from('friendships')
+      .insert({ user_id: currentUser.id, friend_id: friendData.id });
+    if (insertError) {
+      addFriendStatus.style.display = 'block';
+      addFriendStatus.textContent = '❌ Ошибка: ' + insertError.message;
+      return;
+    }
+    addFriendStatus.style.display = 'block';
+    addFriendStatus.textContent = '✅ Друг добавлен!';
+    friendUserIdInput.value = '';
+    loadFriends();
+  }
+
+  async function loadFriends() {
+    if (!currentUser || !supabase) return;
+    // Убедимся что таблица friendships существует
+    await ensureFriendshipsTable();
+    const { data, error } = await supabase
+      .from('friendships')
+      .select('friend_id, profiles!friendships_friend_id_fkey(id, user_id, nickname, avatar_url)')
+      .eq('user_id', currentUser.id);
+    if (error) {
+      console.error('Ошибка загрузки друзей:', error);
+      friendsListContainer.innerHTML = '<div style="color:#5a5a7a;">Ошибка загрузки</div>';
+      return;
+    }
+    if (!data || data.length === 0) {
+      friendsListContainer.innerHTML = '<div style="color:#5a5a7a; text-align:center;">Пока нет друзей</div>';
+      return;
+    }
+    friendsListContainer.innerHTML = data.map(item => {
+      const friend = item.profiles;
+      if (!friend) return '';
+      return `
+        <div class="friend-item">
+          <div class="friend-avatar" style="background-image: url(${friend.avatar_url || ''});">${friend.avatar_url ? '' : '👤'}</div>
+          <div>
+            <div class="friend-name">${friend.nickname || 'Без имени'}</div>
+            <div class="friend-id">${friend.user_id}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function ensureFriendshipsTable() {
+    const { error } = await supabase.from('friendships').select('id').limit(1);
+    if (error && error.code === '42P01') {
+      throw new Error('Таблица "friendships" не найдена. Создай её в Supabase SQL Editor:\n' +
+        'CREATE TABLE friendships (id BIGSERIAL PRIMARY KEY, user_id UUID REFERENCES profiles(id), friend_id UUID REFERENCES profiles(id), created_at TIMESTAMPTZ DEFAULT NOW(), UNIQUE(user_id, friend_id));\n' +
+        'ALTER TABLE friendships ENABLE ROW LEVEL SECURITY;\n' +
+        'CREATE POLICY "all_access_friendships" ON friendships FOR ALL USING (true) WITH CHECK (true);');
+    }
+  }
+
+  function showProfileUI() {
+    authSection.style.display = 'none';
+    profileSection.style.display = 'flex';
+    loadFriends();
+  }
+
+  function showAuthUI() {
+    authSection.style.display = 'block';
+    profileSection.style.display = 'none';
+  }
+
+  function logout() {
+    supabase = null;
+    currentUser = null;
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('mini_connect_user_id');
+    showAuthUI();
+    connectionStatus.style.display = 'none';
+  }
+
+  // === Обработчики ===
+  connectBtn.addEventListener('click', async () => {
+    const url = supabaseUrlInput.value.trim();
+    const key = supabaseKeyInput.value.trim();
+    if (!url || !key) {
+      connectionStatus.style.display = 'block';
+      connectionStatus.textContent = '❌ Заполни оба поля';
+      return;
+    }
+    connectionStatus.style.display = 'block';
+    connectionStatus.textContent = '⏳ Подключаюсь...';
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ url, key }));
+    await autoConnect(url, key);
+  });
+
+  saveProfileBtn.addEventListener('click', saveProfile);
+  addFriendBtn.addEventListener('click', addFriend);
+
+  changeAvatarBtn.addEventListener('click', () => avatarFileInput.click());
+  avatarFileInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (file) await uploadAvatar(file);
+    avatarFileInput.value = '';
+  });
+
+  logoutBtn.addEventListener('click', logout);
+
+  // Старт
+  initFromStorage();
+</script>
+</body>
+        </html>
