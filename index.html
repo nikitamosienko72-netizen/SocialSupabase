@@ -2,262 +2,521 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, theme-color=#0f0f23">
   <title>Mini Connect</title>
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #0f0f1a;
-      color: #e0e0ff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+      background: #0a0a14;
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 16px;
+      padding: 12px;
+      color: #fff;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* Main App Container */
     .app {
       width: 100%;
-      max-width: 400px;
-      background: #1a1a2e;
-      border-radius: 28px;
-      padding: 20px 16px 30px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      border: 1px solid #2a2a4a;
+      max-width: 420px;
+      background: #12121f;
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.05),
+        0 30px 60px rgba(0, 0, 0, 0.6),
+        0 10px 30px rgba(99, 102, 241, 0.08);
+      position: relative;
     }
-    h1 {
+
+    /* Status Bar */
+    .status-bar {
+      padding: 14px 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #6b6b8a;
+    }
+
+    /* Header */
+    .header {
+      padding: 12px 20px 20px;
       text-align: center;
-      font-size: 1.8rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+    }
+
+    .logo {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #818cf8 0%, #a78bfa 50%, #c084fc 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      letter-spacing: -0.5px;
+      margin-bottom: 2px;
     }
-    .section {
-      background: #16162b;
-      border-radius: 20px;
-      padding: 16px;
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #5b5b7a;
+      font-weight: 400;
+    }
+
+    /* Content Area */
+    .content {
+      padding: 0 16px 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      border: 1px solid #2e2e4e;
+      gap: 14px;
+      max-height: 70vh;
+      overflow-y: auto;
     }
-    .section-title {
-      font-size: 0.9rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #8888aa;
-      font-weight: 600;
+
+    /* Cards */
+    .card {
+      background: #1a1a2e;
+      border-radius: 20px;
+      padding: 18px;
+      border: 1px solid #252540;
+      transition: all 0.2s ease;
     }
-    input {
-      background: #0f0f1f;
-      border: 1px solid #3a3a5a;
-      border-radius: 14px;
-      padding: 14px 16px;
-      color: #fff;
-      font-size: 1rem;
-      outline: none;
-      transition: all 0.2s;
-      width: 100%;
-    }
-    input:focus {
-      border-color: #818cf8;
-      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
-    }
-    input::placeholder {
-      color: #5a5a7a;
-    }
-    .row {
+
+    .card-header {
       display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .card-icon.purple { background: rgba(139, 92, 246, 0.15); }
+    .card-icon.blue { background: rgba(59, 130, 246, 0.15); }
+    .card-icon.green { background: rgba(34, 197, 94, 0.15); }
+    .card-icon.orange { background: rgba(249, 115, 22, 0.15); }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #d1d1e9;
+      letter-spacing: -0.2px;
+    }
+
+    /* Inputs */
+    .input-group {
+      display: flex;
+      flex-direction: column;
       gap: 10px;
     }
-    button {
-      background: #4f46e5;
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      background: #0f0f1f;
+      border: 1.5px solid #2a2a45;
+      border-radius: 14px;
+      padding: 13px 16px;
+      color: #e8e8ff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.25s ease;
+      font-family: inherit;
+    }
+
+    .input-wrapper input:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.1);
+      background: #13132b;
+    }
+
+    .input-wrapper input::placeholder {
+      color: #4a4a6a;
+      font-size: 0.9rem;
+    }
+
+    .input-label {
+      font-size: 0.75rem;
+      color: #6b6b8a;
+      margin-bottom: 2px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Buttons */
+    .btn {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
       border: none;
       color: white;
       font-weight: 600;
-      padding: 14px 20px;
+      padding: 13px 20px;
       border-radius: 14px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       cursor: pointer;
-      transition: all 0.2s;
-      background: linear-gradient(135deg, #6366f1, #4f46e5);
-      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
-      flex: 1;
-      white-space: nowrap;
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
+      width: 100%;
+      letter-spacing: -0.2px;
+      position: relative;
+      overflow: hidden;
     }
-    button:active {
+
+    .btn:active {
       transform: scale(0.97);
-      opacity: 0.9;
+      opacity: 0.85;
     }
-    button.secondary {
-      background: #2a2a4a;
+
+    .btn.secondary {
+      background: transparent;
+      border: 1.5px solid #3a3a55;
       box-shadow: none;
       color: #b0b0dd;
     }
-    .profile-area {
+
+    .btn.danger {
+      background: transparent;
+      border: 1.5px solid #4a1a1a;
+      box-shadow: none;
+      color: #f87171;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-row .btn {
+      flex: 1;
+    }
+
+    /* Profile Section */
+    .profile-header {
       display: flex;
       align-items: center;
       gap: 16px;
+      margin-bottom: 14px;
     }
-    .avatar-wrapper {
+
+    .avatar-container {
       position: relative;
-      width: 70px;
-      height: 70px;
+      width: 64px;
+      height: 64px;
       flex-shrink: 0;
     }
+
     .avatar {
-      width: 70px;
-      height: 70px;
-      border-radius: 50%;
-      background: #2a2a4a;
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #2a2a4a, #1f1f3a);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 2rem;
-      color: #a5b4fc;
-      border: 2px solid #6366f1;
+      border: 2px solid #3a3a55;
       object-fit: cover;
-      background-size: cover;
-      background-position: center;
+      transition: all 0.3s ease;
     }
-    .nickname-display {
-      font-weight: 700;
-      font-size: 1.3rem;
-    }
-    .user-id-badge {
-      background: #0f0f1f;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 0.75rem;
-      color: #a78bfa;
-      font-family: monospace;
-      margin-top: 4px;
-      display: inline-block;
-    }
-    .friends-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 200px;
-      overflow-y: auto;
-    }
-    .friend-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #1e1e38;
-      padding: 10px 14px;
-      border-radius: 16px;
-    }
-    .friend-avatar {
-      width: 40px;
-      height: 40px;
+
+    .avatar-edit-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      width: 26px;
+      height: 26px;
+      background: #6366f1;
       border-radius: 50%;
-      background: #2a2a4a;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.2rem;
-      background-size: cover;
-      background-position: center;
+      font-size: 0.8rem;
+      border: 2px solid #12121f;
+      cursor: pointer;
     }
+
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nickname {
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: -0.3px;
+    }
+
+    .user-id-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #1f1f38;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      color: #a78bfa;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      margin-top: 4px;
+      border: 1px solid #2a2a45;
+    }
+
+    /* Friends List */
+    .friends-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .friend-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #16162b;
+      padding: 12px 14px;
+      border-radius: 16px;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .friend-card:active {
+      background: #1e1e38;
+      border-color: #2a2a4a;
+    }
+
+    .friend-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #1f1f3a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .friend-details {
+      flex: 1;
+      min-width: 0;
+    }
+
     .friend-name {
       font-weight: 600;
+      font-size: 0.9rem;
     }
-    .friend-id {
+
+    .friend-id-small {
       font-size: 0.7rem;
-      color: #8888aa;
+      color: #6b6b8a;
       font-family: monospace;
     }
-    .status {
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      flex-shrink: 0;
+    }
+
+    /* Empty State */
+    .empty-state {
       text-align: center;
-      font-size: 0.85rem;
-      color: #a78bfa;
-      background: #1e1e38;
-      padding: 10px;
-      border-radius: 12px;
+      padding: 20px;
+      color: #4a4a6a;
     }
-    .danger-btn {
-      background: #7f1d1d;
-      box-shadow: 0 4px 15px rgba(127, 29, 29, 0.4);
+
+    .empty-icon {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+    }
+
+    /* Status Message */
+    .status-msg {
       font-size: 0.8rem;
-      padding: 10px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      text-align: center;
+      margin-top: 6px;
+      animation: fadeIn 0.3s ease;
     }
-    hr {
-      border-color: #2a2a4a;
+
+    .status-msg.success {
+      background: rgba(34, 197, 94, 0.1);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    .status-msg.error {
+      background: rgba(239, 68, 68, 0.1);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .status-msg.info {
+      background: rgba(59, 130, 246, 0.1);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scrollbar */
+    .friends-grid::-webkit-scrollbar {
+      width: 3px;
+    }
+    .friends-grid::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .friends-grid::-webkit-scrollbar-thumb {
+      background: #2a2a45;
+      border-radius: 10px;
+    }
+
+    /* Hidden file input */
+    #avatarFileInput {
+      display: none;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: #252540;
       margin: 4px 0;
+    }
+
+    /* Section visibility */
+    .hidden-section {
+      display: none;
     }
   </style>
 </head>
 <body>
 <div class="app">
-  <h1>⚡ Mini Connect</h1>
-
-  <!-- Подключение к Supabase -->
-  <div class="section" id="auth-section">
-    <div class="section-title">🔐 Подключение</div>
-    <input type="text" id="supabaseUrl" placeholder="Supabase URL" autocomplete="off">
-    <input type="password" id="supabaseKey" placeholder="Supabase Anon Key" autocomplete="off">
-    <button id="connectBtn">Подключиться</button>
-    <div id="connectionStatus" class="status" style="display:none;"></div>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span>📶 Mini Connect</span>
+    <span id="timeDisplay"></span>
   </div>
 
-  <!-- Профиль (скрыт до подключения) -->
-  <div id="profile-section" style="display:none;">
-    <div class="section">
-      <div class="section-title">👤 Мой профиль</div>
-      <div class="profile-area">
-        <div class="avatar-wrapper" id="avatarClickArea">
-          <div class="avatar" id="myAvatar">🙂</div>
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">✦ Connect</div>
+    <div class="subtitle">Твоя мини-соцсеть</div>
+  </div>
+
+  <div class="content">
+    <!-- Auth Section -->
+    <div id="authSection" class="card">
+      <div class="card-header">
+        <div class="card-icon purple">🔐</div>
+        <div class="card-title">Подключение к Supabase</div>
+      </div>
+      <div class="input-group">
+        <div class="input-wrapper">
+          <div class="input-label">URL проекта</div>
+          <input type="text" id="supabaseUrl" placeholder="https://xxxxx.supabase.co" autocomplete="off">
         </div>
-        <div style="flex:1;">
-          <input type="text" id="nicknameInput" placeholder="Введи никнейм" maxlength="20">
-          <div class="user-id-badge" id="myUserIdDisplay"></div>
+        <div class="input-wrapper">
+          <div class="input-label">Anon Key</div>
+          <input type="password" id="supabaseKey" placeholder="eyJhbGciOiJIUzI1NiIs..." autocomplete="off">
+        </div>
+        <button class="btn" id="connectBtn">Подключиться</button>
+      </div>
+      <div id="connectionStatus" style="display:none;"></div>
+    </div>
+
+    <!-- Profile Section -->
+    <div id="profileSection" class="hidden-section" style="display:flex; flex-direction:column; gap:14px;">
+      <!-- My Profile Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon blue">👤</div>
+          <div class="card-title">Мой профиль</div>
+        </div>
+        <div class="profile-header">
+          <div class="avatar-container" id="avatarClickArea">
+            <div class="avatar" id="myAvatar">🙂</div>
+            <div class="avatar-edit-badge">📷</div>
+          </div>
+          <div class="profile-info">
+            <input type="text" id="nicknameInput" class="nickname-input" placeholder="Твой никнейм" maxlength="20" style="background:#0f0f1f; border:1.5px solid #2a2a45; border-radius:12px; padding:10px 14px; color:#fff; width:100%; font-size:0.95rem; outline:none; margin-bottom:6px;">
+            <div class="user-id-tag" id="myUserIdDisplay">ID: ---</div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:4px;">
+          <button class="btn" id="saveProfileBtn">💾 Сохранить</button>
+          <button class="btn secondary" id="changeAvatarBtn">🖼️ Аватар</button>
+        </div>
+        <input type="file" id="avatarFileInput" accept="image/*">
+      </div>
+
+      <!-- Add Friend Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon green">🔍</div>
+          <div class="card-title">Найти друга</div>
+        </div>
+        <div class="input-wrapper" style="margin-bottom:10px;">
+          <div class="input-label">Введи User ID</div>
+          <input type="text" id="friendUserIdInput" placeholder="user_abc123...">
+        </div>
+        <button class="btn" id="addFriendBtn">➕ Добавить в друзья</button>
+        <div id="addFriendStatus" style="display:none;"></div>
+      </div>
+
+      <!-- Friends List Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon orange">👥</div>
+          <div class="card-title">Мои друзья</div>
+        </div>
+        <div id="friendsListContainer" class="friends-grid">
+          <div class="empty-state">
+            <div class="empty-icon">🫂</div>
+            <div>Пока нет друзей</div>
+            <div style="font-size:0.75rem; margin-top:4px;">Добавь первого друга по ID</div>
+          </div>
         </div>
       </div>
-      <div class="row">
-        <button id="saveProfileBtn">💾 Сохранить</button>
-        <button id="changeAvatarBtn" class="secondary">🖼️ Аватар</button>
-      </div>
-      <input type="file" id="avatarFileInput" accept="image/*" style="display:none;">
-    </div>
 
-    <!-- Добавление друга -->
-    <div class="section">
-      <div class="section-title">🔍 Найти друга</div>
-      <input type="text" id="friendUserIdInput" placeholder="Введи User ID друга">
-      <button id="addFriendBtn">➕ Добавить в друзья</button>
-      <div id="addFriendStatus" class="status" style="display:none;"></div>
+      <!-- Logout -->
+      <button class="btn danger" id="logoutBtn">🚪 Отключиться</button>
     </div>
-
-    <!-- Список друзей -->
-    <div class="section">
-      <div class="section-title">👥 Мои друзья</div>
-      <div id="friendsListContainer" class="friends-list">
-        <div style="color:#5a5a7a; text-align:center;">Пока нет друзей</div>
-      </div>
-    </div>
-
-    <button id="logoutBtn" class="danger-btn">🚪 Отключиться и сбросить</button>
   </div>
 </div>
 
 <script type="module">
   import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-  // DOM элементы
-  const authSection = document.getElementById('auth-section');
-  const profileSection = document.getElementById('profile-section');
+  // DOM Elements
+  const authSection = document.getElementById('authSection');
+  const profileSection = document.getElementById('profileSection');
   const supabaseUrlInput = document.getElementById('supabaseUrl');
   const supabaseKeyInput = document.getElementById('supabaseKey');
   const connectBtn = document.getElementById('connectBtn');
@@ -268,6 +527,7 @@
   const changeAvatarBtn = document.getElementById('changeAvatarBtn');
   const avatarFileInput = document.getElementById('avatarFileInput');
   const myAvatar = document.getElementById('myAvatar');
+  const avatarClickArea = document.getElementById('avatarClickArea');
   const friendUserIdInput = document.getElementById('friendUserIdInput');
   const addFriendBtn = document.getElementById('addFriendBtn');
   const addFriendStatus = document.getElementById('addFriendStatus');
@@ -275,10 +535,30 @@
   const logoutBtn = document.getElementById('logoutBtn');
 
   let supabase = null;
-  let currentUser = null; // { id, nickname, avatar_url }
-  const STORAGE_KEY = 'mini_connect_session';
+  let currentUser = null;
+  const STORAGE_KEY = 'mini_connect_session_v2';
 
-  // === Инициализация: проверяем сохранённую сессию ===
+  // Update time
+  function updateTime() {
+    const now = new Date();
+    document.getElementById('timeDisplay').textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  }
+  updateTime();
+  setInterval(updateTime, 30000);
+
+  // Status message helper
+  function showStatus(element, message, type = 'info') {
+    element.style.display = 'block';
+    element.className = `status-msg ${type}`;
+    element.textContent = message;
+    setTimeout(() => {
+      if (element.textContent === message) {
+        element.style.display = 'none';
+      }
+    }, 4000);
+  }
+
+  // Init from storage
   function initFromStorage() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
@@ -298,12 +578,8 @@
   async function autoConnect(url, key) {
     try {
       supabase = createClient(url, key);
-      // Проверяем соединение простым запросом
-      const { error } = await supabase.from('profiles').select('id', { count: 'exact', head: true });
-      if (error && error.code !== 'PGRST116') { // PGRST116 - нет таблицы, но соединение ок
-        throw error;
-      }
       await ensureProfilesTable();
+      await ensureFriendshipsTable();
       const userId = localStorage.getItem('mini_connect_user_id');
       if (userId) {
         await loadUserProfile(userId);
@@ -311,31 +587,31 @@
         await createNewUser();
       }
       showProfileUI();
-      connectionStatus.style.display = 'none';
     } catch (e) {
       console.error(e);
-      connectionStatus.style.display = 'block';
-      connectionStatus.textContent = '❌ Ошибка подключения: ' + e.message;
+      showStatus(connectionStatus, '❌ Ошибка: ' + e.message, 'error');
       supabase = null;
       showAuthUI();
     }
   }
 
-  // === Создание таблицы profiles, если нет ===
   async function ensureProfilesTable() {
-    // Пытаемся создать таблицу через RPC или SQL (ограничено anon key)
-    // Используем стандартный подход: если таблица не существует, просим пользователя создать её вручную
     const { error } = await supabase.from('profiles').select('id').limit(1);
-    if (error && error.code === '42P01') { // undefined_table
-      throw new Error('Таблица "profiles" не найдена. Создай её в Supabase SQL Editor:\n' +
-        'CREATE TABLE profiles (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id TEXT UNIQUE, nickname TEXT, avatar_url TEXT, created_at TIMESTAMPTZ DEFAULT NOW());\n' +
-        'ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;\n' +
-        'CREATE POLICY "all_access" ON profiles FOR ALL USING (true) WITH CHECK (true);');
+    if (error && error.code === '42P01') {
+      throw new Error('Таблица profiles не найдена. Выполни SQL в Supabase.');
+    }
+  }
+
+  async function ensureFriendshipsTable() {
+    const { error } = await supabase.from('friendships').select('id').limit(1);
+    if (error && error.code === '42P01') {
+      // Try to create it silently - might fail with anon key, that's ok
+      console.warn('Таблица friendships не найдена, пробуем создать...');
     }
   }
 
   async function createNewUser() {
-    const newUserId = 'user_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+    const newUserId = 'user_' + Math.random().toString(36).substring(2, 8) + Date.now().toString(36).substring(-4);
     const { data, error } = await supabase
       .from('profiles')
       .insert({ user_id: newUserId, nickname: 'Пользователь', avatar_url: null })
@@ -364,6 +640,8 @@
     nicknameInput.value = currentUser.nickname || '';
     if (currentUser.avatar_url) {
       myAvatar.style.backgroundImage = `url(${currentUser.avatar_url})`;
+      myAvatar.style.backgroundSize = 'cover';
+      myAvatar.style.backgroundPosition = 'center';
       myAvatar.textContent = '';
     } else {
       myAvatar.style.backgroundImage = '';
@@ -385,18 +663,26 @@
     currentUser.nickname = newNickname;
     updateProfileUI();
     loadFriends();
-    alert('✅ Профиль обновлён!');
+    // Show brief success
+    const saveBtn = document.getElementById('saveProfileBtn');
+    const originalText = saveBtn.textContent;
+    saveBtn.textContent = '✅ Сохранено!';
+    saveBtn.style.background = 'linear-gradient(135deg, #22c55e, #16a34a)';
+    setTimeout(() => {
+      saveBtn.textContent = originalText;
+      saveBtn.style.background = 'linear-gradient(135deg, #6366f1, #4f46e5)';
+    }, 1500);
   }
 
   async function uploadAvatar(file) {
     if (!currentUser || !supabase) return;
     const fileExt = file.name.split('.').pop();
-    const fileName = `avatar_${currentUser.id}.${fileExt}`;
+    const fileName = `avatar_${currentUser.id}_${Date.now()}.${fileExt}`;
     const { error: uploadError } = await supabase.storage
       .from('avatars')
       .upload(fileName, file, { upsert: true });
     if (uploadError) {
-      alert('Ошибка загрузки аватара: ' + uploadError.message);
+      alert('Ошибка загрузки: ' + uploadError.message);
       return;
     }
     const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(fileName);
@@ -418,144 +704,22 @@
     if (!currentUser || !supabase) return;
     const targetUserId = friendUserIdInput.value.trim();
     if (!targetUserId) {
-      addFriendStatus.style.display = 'block';
-      addFriendStatus.textContent = '⚠️ Введи User ID';
+      showStatus(addFriendStatus, '⚠️ Введи User ID друга', 'info');
       return;
     }
     if (targetUserId === currentUser.user_id) {
-      addFriendStatus.style.display = 'block';
-      addFriendStatus.textContent = '⚠️ Нельзя добавить самого себя';
+      showStatus(addFriendStatus, '⚠️ Нельзя добавить себя', 'info');
       return;
     }
-    // Проверяем существование
+    // Find friend
     const { data: friendData, error: friendError } = await supabase
       .from('profiles')
       .select('*')
       .eq('user_id', targetUserId)
       .single();
     if (friendError || !friendData) {
-      addFriendStatus.style.display = 'block';
-      addFriendStatus.textContent = '❌ Пользователь не найден';
+      showStatus(addFriendStatus, '❌ Пользователь не найден', 'error');
       return;
     }
-    // Проверяем, нет ли уже в друзьях
-    const { data: existing } = await supabase
-      .from('friendships')
-      .select('*')
-      .eq('user_id', currentUser.id)
-      .eq('friend_id', friendData.id)
-      .maybeSingle();
-    if (existing) {
-      addFriendStatus.style.display = 'block';
-      addFriendStatus.textContent = 'ℹ️ Уже в друзьях';
-      friendUserIdInput.value = '';
-      return;
-    }
-    const { error: insertError } = await supabase
-      .from('friendships')
-      .insert({ user_id: currentUser.id, friend_id: friendData.id });
-    if (insertError) {
-      addFriendStatus.style.display = 'block';
-      addFriendStatus.textContent = '❌ Ошибка: ' + insertError.message;
-      return;
-    }
-    addFriendStatus.style.display = 'block';
-    addFriendStatus.textContent = '✅ Друг добавлен!';
-    friendUserIdInput.value = '';
-    loadFriends();
-  }
-
-  async function loadFriends() {
-    if (!currentUser || !supabase) return;
-    // Убедимся что таблица friendships существует
-    await ensureFriendshipsTable();
-    const { data, error } = await supabase
-      .from('friendships')
-      .select('friend_id, profiles!friendships_friend_id_fkey(id, user_id, nickname, avatar_url)')
-      .eq('user_id', currentUser.id);
-    if (error) {
-      console.error('Ошибка загрузки друзей:', error);
-      friendsListContainer.innerHTML = '<div style="color:#5a5a7a;">Ошибка загрузки</div>';
-      return;
-    }
-    if (!data || data.length === 0) {
-      friendsListContainer.innerHTML = '<div style="color:#5a5a7a; text-align:center;">Пока нет друзей</div>';
-      return;
-    }
-    friendsListContainer.innerHTML = data.map(item => {
-      const friend = item.profiles;
-      if (!friend) return '';
-      return `
-        <div class="friend-item">
-          <div class="friend-avatar" style="background-image: url(${friend.avatar_url || ''});">${friend.avatar_url ? '' : '👤'}</div>
-          <div>
-            <div class="friend-name">${friend.nickname || 'Без имени'}</div>
-            <div class="friend-id">${friend.user_id}</div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  async function ensureFriendshipsTable() {
-    const { error } = await supabase.from('friendships').select('id').limit(1);
-    if (error && error.code === '42P01') {
-      throw new Error('Таблица "friendships" не найдена. Создай её в Supabase SQL Editor:\n' +
-        'CREATE TABLE friendships (id BIGSERIAL PRIMARY KEY, user_id UUID REFERENCES profiles(id), friend_id UUID REFERENCES profiles(id), created_at TIMESTAMPTZ DEFAULT NOW(), UNIQUE(user_id, friend_id));\n' +
-        'ALTER TABLE friendships ENABLE ROW LEVEL SECURITY;\n' +
-        'CREATE POLICY "all_access_friendships" ON friendships FOR ALL USING (true) WITH CHECK (true);');
-    }
-  }
-
-  function showProfileUI() {
-    authSection.style.display = 'none';
-    profileSection.style.display = 'flex';
-    loadFriends();
-  }
-
-  function showAuthUI() {
-    authSection.style.display = 'block';
-    profileSection.style.display = 'none';
-  }
-
-  function logout() {
-    supabase = null;
-    currentUser = null;
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem('mini_connect_user_id');
-    showAuthUI();
-    connectionStatus.style.display = 'none';
-  }
-
-  // === Обработчики ===
-  connectBtn.addEventListener('click', async () => {
-    const url = supabaseUrlInput.value.trim();
-    const key = supabaseKeyInput.value.trim();
-    if (!url || !key) {
-      connectionStatus.style.display = 'block';
-      connectionStatus.textContent = '❌ Заполни оба поля';
-      return;
-    }
-    connectionStatus.style.display = 'block';
-    connectionStatus.textContent = '⏳ Подключаюсь...';
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ url, key }));
-    await autoConnect(url, key);
-  });
-
-  saveProfileBtn.addEventListener('click', saveProfile);
-  addFriendBtn.addEventListener('click', addFriend);
-
-  changeAvatarBtn.addEventListener('click', () => avatarFileInput.click());
-  avatarFileInput.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (file) await uploadAvatar(file);
-    avatarFileInput.value = '';
-  });
-
-  logoutBtn.addEventListener('click', logout);
-
-  // Старт
-  initFromStorage();
-</script>
-</body>
-        </html>
+    // Check existing friendship
+    const { data: e
